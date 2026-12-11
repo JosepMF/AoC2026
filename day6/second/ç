@@ -1,0 +1,83 @@
+#include <bits/stdc++.h>
+#include <climits>
+#include <vector>
+
+using namespace std;
+int main() {
+    vector<vector<int>> adj(2026);
+    vector<int> g(2026);
+    vector<bool> exist(2026);
+
+    string line;
+    while(getline(cin, line)) {
+	for(char &c : line) {
+	    if(c == ',' || c == '-') c = ' ';
+	}
+
+	stringstream ss(line);
+
+	int u; ss >> u;
+	u--;
+
+	exist[u] = true;
+
+	int v;
+	while(ss >> v) {
+	    v--;
+
+	    exist[v] = true;
+
+	    g[v]++;
+	    g[u]++;
+	    adj[u].push_back(v);
+	    adj[v].push_back(u);
+	}
+    }
+
+    queue<int> q;
+    for(int u = 0; u < 2026; u++) {
+	if(exist[u] && g[u] == 2) {
+	    q.push(u);	
+	    break;
+	}
+    }
+
+    int initVertex = q.front();
+
+    vector<int> vertex;
+    vector<int> path(2026);
+    vector<bool> visited1(2026);
+    path[initVertex] = initVertex;
+    while(!q.empty() && vertex.size() < 2) {
+	int u = q.front();
+	q.pop();
+
+	if(visited1[u]) continue;
+
+	visited1[u] = true;
+
+	for(int v : adj[u]) {
+	    if(visited1[v]) continue;
+	    if(g[v] == 2) vertex.push_back(v);
+	    path[v] = u;
+	    q.push(v);
+	}
+    }
+
+    vector<int> col(2026, -1), row(2026, -1);
+
+    int n1 = vertex[0];
+    while(n1 != path[n1]) {
+	row[n1] = 0; 
+	n1 = path[n1];
+    }
+    row[initVertex] = 0;
+
+    int n2 = vertex[1];
+    while(n2 != path[n2]) {
+	col[n2] = 0;
+	n2 = path[n2];
+    }
+
+    return 0;
+}
